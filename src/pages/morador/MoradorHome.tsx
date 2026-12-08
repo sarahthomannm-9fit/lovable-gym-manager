@@ -80,6 +80,7 @@ export default function MoradorHome() {
     [reads, setReads] = useState<string[]>([]),
     [notifications, setNotifications] = useState<any[]>([]);
   const [organization, setOrganization] = useState<any>(null);
+  const [showWelcome, setShowWelcome] = useState(false);
   const snapshot = JSON.stringify({ progress, feedback });
   const dirty = Boolean(
     session?.status === "em_andamento" && saved && saved !== snapshot,
@@ -90,6 +91,18 @@ export default function MoradorHome() {
       live.current = false;
     };
   }, []);
+  useEffect(() => {
+    if (!aluno?.id) return;
+    const key = "nine:welcome-seen:" + aluno.id;
+    try {
+      if (!localStorage.getItem(key)) {
+        setShowWelcome(true);
+        localStorage.setItem(key, "1");
+      }
+    } catch {
+      /* Welcome banner is optional; skip silently if storage is unavailable. */
+    }
+  }, [aluno?.id]);
   const [supportDirty, setSupportDirty] = useState(false);
   useResidentDraftGuard(dirty || supportDirty, supportDirty);
   const [recovery, setRecovery] = useState<{
@@ -569,6 +582,28 @@ export default function MoradorHome() {
         </Panel>
       ) : (
         <div className="mx-auto max-w-3xl space-y-5">
+          {showWelcome && tab === "hoje" && (
+            <div
+              role="status"
+              className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center"
+            >
+              <p className="text-lg font-semibold">
+                Bem-vindo(a) ao {organization?.nome || "seu condomínio"}!
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Sua jornada começa aqui. Em breve você terá seu treino
+                personalizado disponível.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-3"
+                onClick={() => setShowWelcome(false)}
+              >
+                Começar
+              </Button>
+            </div>
+          )}
           <PageIntro
             eyebrow={
               tab === "hoje"
