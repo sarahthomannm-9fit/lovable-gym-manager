@@ -1,4 +1,5 @@
 import { useResidentDraftGuard } from "@/hooks/useResidentDraftGuard";
+import { PlanBuildingScreen } from "@/components/morador/PlanBuildingScreen";
 import { PAR_Q_QUESTIONS } from "@/lib/parq";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useEffect, useRef, useState } from "react";
@@ -38,6 +39,8 @@ function ResidentIntake() {
   const [initializing, setInitializing] = useState(true);
   const [initError, setInitError] = useState("");
   const [step, setStep] = useState(1);
+  const [building, setBuilding] = useState(false);
+  const [residentName, setResidentName] = useState("");
   const [alunoId, setAlunoId] = useState("");
   const [organizations, setOrganizations] = useState<
     { id: string; nome: string }[]
@@ -89,6 +92,12 @@ function ResidentIntake() {
         } catch {
           /* optional local draft */
         }
+        const nomeHint =
+          pending.nome ||
+          identity.user.user_metadata?.nome ||
+          identity.user.email?.split("@")[0] ||
+          "";
+        if (live) setResidentName(nomeHint);
         const orgId = params.get("organization") || pending.organization_id;
         let query = supabase
           .from("alunos")
@@ -212,8 +221,16 @@ function ResidentIntake() {
       /* Optional retry state. */
     }
     await refresh();
-    toast.success("Triagem enviada para a equipe do condomínio.");
-    navigate("/morador");
+    const firstName = residentName.trim().split(" ")[0];
+    setBuilding(true);
+    window.setTimeout(() => {
+      toast.success(
+        firstName
+          ? `Prontinho, ${firstName}! Triagem enviada para a equipe do condomínio.`
+          : "Triagem enviada para a equipe do condomínio.",
+      );
+      navigate("/morador");
+    }, 3600);
   };
 
   const submitObjective = async () => {
@@ -302,6 +319,7 @@ function ResidentIntake() {
     }
   };
 
+  if (building) return <PlanBuildingScreen name={residentName} />;
   if (pendingTriage)
     return (
       <div className="mx-auto max-w-xl p-6">
@@ -425,12 +443,25 @@ function ResidentIntake() {
             final. Elas ficam nesta tela enquanto você avança ou volta.
           </p>
         </header>
-        <progress
+        <div
+          role="progressbar"
           aria-label="Progresso da triagem"
-          className="h-2 w-full"
-          max={11}
-          value={step}
-        />
+          aria-valuemin={1}
+          aria-valuemax={11}
+          aria-valuenow={step}
+          className="flex gap-1"
+        >
+          {Array.from({ length: 11 }, (_, index) => index + 1).map((n) => (
+            <div
+              key={n}
+              aria-hidden="true"
+              className={
+                "h-2 flex-1 rounded-full transition-colors " +
+                (n <= step ? "bg-primary" : "bg-muted")
+              }
+            />
+          ))}
+        </div>
         <Card>
           <CardHeader>
             <h2
