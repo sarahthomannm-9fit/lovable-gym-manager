@@ -586,50 +586,113 @@ function ResidentIntake() {
                 </label>
               </>
             )}
-            {step === 11 && (
-              <div className="space-y-4">
-                <p>
-                  <strong>Objetivo:</strong> {form.objetivo}
-                </p>
-                <p>
-                  <strong>Experiência:</strong> {level}
-                </p>
-                <ul className="space-y-2">
-                  {PAR_Q_QUESTIONS.map((q, index) => (
-                    <li key={q} className="text-sm">
-                      {q}{" "}
-                      <strong>
-                        {answers[index] === "sim" ? "Sim" : "Não"}
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-                <dl className="space-y-2">
-                  {Object.entries({
-                    Restrições: form.restricoes,
-                    Lesões: form.lesoes,
-                    Histórico: form.historico,
-                    Cirurgias: form.cirurgias,
-                    "Sinais de alerta": form.sinais,
-                    Observações: form.observacoes,
-                    Medicamentos: medications,
-                    Dor: form.dor ? "Sim" : "Não",
-                  }).map(([label, value]) => (
-                    <div key={label}>
-                      <dt className="text-sm font-medium">{label}</dt>
-                      <dd className="whitespace-pre-wrap text-sm text-muted-foreground">
-                        {value || "Não informado"}
-                      </dd>
+            {step === 11 && (() => {
+              const parQFlagged = PAR_Q_QUESTIONS.filter(
+                (_, index) => answers[index] === "sim",
+              );
+              const parQClear = PAR_Q_QUESTIONS.filter(
+                (_, index) => answers[index] !== "sim",
+              );
+              const attentionFields = Object.entries({
+                Restrições: form.restricoes,
+                "Lesões atuais": form.lesoes,
+                Medicamentos: medications,
+                "Sinais de alerta": form.sinais,
+              }).filter(([, value]) => Boolean(value));
+              const routineFields = Object.entries({
+                Histórico: form.historico,
+                Cirurgias: form.cirurgias,
+                Observações: form.observacoes,
+              });
+              return (
+                <div className="space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg border p-3">
+                      <p className="text-sm text-muted-foreground">Objetivo</p>
+                      <p className="mt-1 font-medium">{form.objetivo}</p>
                     </div>
-                  ))}
-                </dl>
-                <p className="text-sm">
-                  Ao enviar, confirmo as respostas e o consentimento
-                  apresentado. A liberação depende da avaliação da equipe; este
-                  envio não publica um treino automaticamente.
-                </p>
-              </div>
-            )}
+                    <div className="rounded-lg border p-3">
+                      <p className="text-sm text-muted-foreground">
+                        Experiência
+                      </p>
+                      <p className="mt-1 font-medium capitalize">{level}</p>
+                    </div>
+                  </div>
+
+                  {(parQFlagged.length > 0 || form.dor) && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
+                      <p className="font-medium text-amber-800 dark:text-amber-300">
+                        {parQFlagged.length + (form.dor ? 1 : 0) === 1
+                          ? "1 resposta vai para avaliação da equipe"
+                          : parQFlagged.length + (form.dor ? 1 : 0) +
+                            " respostas vão para avaliação da equipe"}
+                      </p>
+                      <ul className="mt-1 space-y-0.5 text-sm text-amber-700 dark:text-amber-400">
+                        {parQFlagged.map((q) => (
+                          <li key={q}>{q}</li>
+                        ))}
+                        {form.dor && <li>Dor ou desconforto atual</li>}
+                      </ul>
+                    </div>
+                  )}
+
+                  {attentionFields.length > 0 && (
+                    <dl className="grid gap-3 sm:grid-cols-2">
+                      {attentionFields.map(([label, value]) => (
+                        <div
+                          key={label}
+                          className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950"
+                        >
+                          <dt className="text-sm text-amber-800 dark:text-amber-300">
+                            {label}
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-wrap text-sm font-medium text-amber-900 dark:text-amber-200">
+                            {value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+
+                  <details className="rounded-lg border p-3">
+                    <summary className="min-h-11 cursor-pointer py-1 text-sm text-muted-foreground">
+                      Ver todas as {PAR_Q_QUESTIONS.length} respostas do PAR-Q
+                      {parQFlagged.length > 0 &&
+                        " (" + parQClear.length + " sem alerta)"}
+                    </summary>
+                    <ul className="mt-3 space-y-2">
+                      {PAR_Q_QUESTIONS.map((q, index) => (
+                        <li key={q} className="text-sm">
+                          {q}{" "}
+                          <strong>
+                            {answers[index] === "sim" ? "Sim" : "Não"}
+                          </strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+
+                  {routineFields.some(([, value]) => Boolean(value)) && (
+                    <dl className="space-y-2">
+                      {routineFields.map(([label, value]) => (
+                        <div key={label}>
+                          <dt className="text-sm font-medium">{label}</dt>
+                          <dd className="whitespace-pre-wrap text-sm text-muted-foreground">
+                            {value || "Não informado"}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+
+                  <p className="text-sm">
+                    Ao enviar, confirmo as respostas e o consentimento
+                    apresentado. A liberação depende da avaliação da equipe;
+                    este envio não publica um treino automaticamente.
+                  </p>
+                </div>
+              );
+            })()}
             <div className="flex flex-wrap justify-between gap-3">
               <Button
                 variant="outline"
