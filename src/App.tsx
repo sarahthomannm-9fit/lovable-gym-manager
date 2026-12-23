@@ -1,6 +1,7 @@
 import WorkoutWorkspace from "./pages/coach/WorkoutWorkspace";
 import { ResidentScope } from "@/components/ResidentScope";
 import HealthDayEntry from "./pages/morador/HealthDayEntry";
+import EquipamentoEntry from "./pages/morador/EquipamentoEntry";
 import { PersonaLayout } from "@/layouts/PersonaLayout";
 import { FeatureGate } from "@/components/FeatureGate";
 import { EnvironmentBadge } from "@/components/EnvironmentBadge";
@@ -280,6 +281,7 @@ function ApplicationRoutes() {
           <Route path="/anamnese/:token" element={<Anamnese />} />
           <Route path="/health-day/:eventId" element={<HealthDayEntry />} />
           <Route path="/entrada" element={<ResidentEntry />} />
+          <Route path="/academia/equipamento" element={<EquipamentoEntry />} />
           <Route path="/convite/:token" element={<AcceptInvite />} />
           <Route path="/convite-coach/:token" element={<AcceptInvite />} />
           <Route
