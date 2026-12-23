@@ -16,6 +16,7 @@ import {
 import { CoachCase } from "./CoachCase";
 import { CoachAgenda } from "./CoachAgenda";
 import { CoachLibrary } from "./CoachLibrary";
+import { CoachInfra } from "./CoachInfra";
 const labels: Record<string, string> = {
   todos: "Todos",
   avaliacao: "Avaliação",
@@ -187,7 +188,9 @@ export default function CoachHome() {
                 ? "Agenda do coach"
                 : view === "biblioteca"
                   ? "Biblioteca de exercícios e protocolos"
-                  : "Atendimentos"
+                  : view === "infra"
+                    ? "Infraestrutura do condomínio"
+                    : "Atendimentos"
           }
           description={
             view === "moradores"
@@ -196,7 +199,9 @@ export default function CoachHome() {
                 ? "Sua programação e os próximos encontros em um só lugar."
                 : view === "biblioteca"
                   ? "Consulte exercícios e protocolos para montar um treino."
-                  : "Veja triagens pendentes, treinos a preparar e relatos dos moradores."
+                  : view === "infra"
+                    ? "Veja as estações da academia deste condomínio e os exercícios possíveis em cada uma."
+                    : "Veja triagens pendentes, treinos a preparar e relatos dos moradores."
           }
           compact={view !== "atendimentos" && view !== "" && Boolean(view)}
           actions={
@@ -227,6 +232,12 @@ export default function CoachHome() {
               />
             ) : view === "biblioteca" ? (
               <CoachLibrary
+                key={activeOrg.id}
+                organizationId={activeOrg.id}
+                students={students}
+              />
+            ) : view === "infra" ? (
+              <CoachInfra
                 key={activeOrg.id}
                 organizationId={activeOrg.id}
                 students={students}
@@ -406,6 +417,16 @@ export default function CoachHome() {
                     <Link to="/coach?view=agenda&period=hoje">
                       Abrir agenda de hoje
                     </Link>
+                  </Button>
+                </section>
+                <section className="rounded-xl border p-5">
+                  <h2 className="font-semibold">Infraestrutura da academia</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Veja as estações cadastradas neste condomínio e os
+                    exercícios possíveis em cada equipamento.
+                  </p>
+                  <Button asChild variant="outline" className="mt-3">
+                    <Link to="/coach?view=infra">Ver infraestrutura</Link>
                   </Button>
                 </section>
               </>
