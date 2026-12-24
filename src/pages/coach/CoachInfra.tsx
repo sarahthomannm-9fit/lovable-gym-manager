@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -37,6 +38,7 @@ export function CoachInfra({
   organizationId: string;
   students: any[];
 }) {
+  const navigate = useNavigate();
   const [estacoes, setEstacoes] = useState<Estacao[] | null>();
   const [error, setError] = useState("");
   const [studentId, setStudentId] = useState("");
@@ -78,23 +80,38 @@ export function CoachInfra({
         <label className="block text-sm font-medium" htmlFor="infra-aluno">
           Montar treino para
         </label>
-        <select
-          id="infra-aluno"
-          className="mt-1 block w-full max-w-sm rounded-md border bg-background p-2"
-          value={studentId}
-          onChange={(e) => setStudentId(e.target.value)}
-        >
-          <option value="">Selecione o morador</option>
-          {students.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.nome}
-            </option>
-          ))}
-        </select>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <select
+            id="infra-aluno"
+            className="block w-full max-w-sm rounded-md border bg-background p-2"
+            value={studentId}
+            onChange={(e) => setStudentId(e.target.value)}
+          >
+            <option value="">Selecione o morador</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nome}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            disabled={!studentId}
+            onClick={() =>
+              navigate(
+                `/coach/prescricao?student=${encodeURIComponent(studentId)}&manual=1&return=${encodeURIComponent("/coach?view=infra")}`,
+              )
+            }
+          >
+            Montar treino
+          </Button>
+        </div>
         {student && (
           <p className="mt-1 text-sm text-muted-foreground">
             Exercícios contraindicados para {student.nome} devem ser
-            conferidos na avaliação dele antes de prescrever.
+            conferidos na avaliação dele antes de prescrever. Os exercícios
+            desta tela já aparecem na lista de prescrição ao abrir "Montar
+            treino".
           </p>
         )}
       </div>
